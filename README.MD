@@ -17,6 +17,7 @@ Based on ESP32 microcontroller, multiple boards and displays are supported.
 #### Limitations
 
 - ELRS full resolution switch modes not supported
+- ELRS packet rates are decoded for receiver firmware 3.3 to 4.1. The tester asks the receiver for its version, which needs the tester's TX pin wired to the receiver's RX pad; without it, ELRS 4.x 900 MHz rates are shown as 3.x ones
 
 #### Supported boards
 

@@ -19,3 +19,5 @@ struct crsf_tx_frame_t {
 uint8_t CRSF_TX_frameTypeForSlot(uint8_t slot);
 // Encodes a telemetry frame from the flight path sample, needs the CRC8 LUT (created by CRSF_RX_begin)
 crsf_tx_frame_t CRSF_TX_encode(uint8_t frame_type, const flight_sample_t & sample);
+// Encodes a device ping from the flight controller address, the device answers with a device info frame
+crsf_tx_frame_t CRSF_TX_encodeDevicePing(uint8_t dest_addr);

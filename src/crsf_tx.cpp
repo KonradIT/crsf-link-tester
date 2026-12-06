@@ -95,3 +95,14 @@ crsf_tx_frame_t CRSF_TX_encode(uint8_t frame_type, const flight_sample_t & s) {
 	put8(f, crc);
 	return f;
 }
+
+crsf_tx_frame_t CRSF_TX_encodeDevicePing(uint8_t dest_addr) {
+	crsf_tx_frame_t f = {};
+	put8(f, CRSF_SYNC_BYTE);
+	put8(f, 4); // type + destination + origin + CRC
+	put8(f, CRSF_FRAMETYPE_DEVICE_PING);
+	put8(f, dest_addr);
+	put8(f, CRSF_ADDRESS_FLIGHT_CONTROLLER);
+	put8(f, CRC8_calculate(&f.bytes[2], 3));
+	return f;
+}

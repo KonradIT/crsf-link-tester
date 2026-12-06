@@ -21,7 +21,6 @@ static xTaskHandle task_lcd, task_crsf_polling;
 
 static uint32_t last_packet_time_us = 0;
 static uint32_t packet_timeout_us = 0; // (1e6 * 1/packet_rate) * 1.2
-static int current_rf_mode = 0;
 static StaticQueue_t data_packet_results_queue;
 static QueueHandle_t data_packet_results_queue_handle;
 static uint8_t data_packet_results_queue_storage [20 * 1];
@@ -54,10 +53,10 @@ void setup() {
 			Serial.printf("RSSI: %d, LQ: %d, RFMODE: %d, TXPWR: %d\n",
 				stats->uplink_RSSI_1, stats->uplink_Link_quality, stats->rf_Mode, CRSF_txPowerToMilliwatts(stats->uplink_TX_Power));
 		#endif
-		if (current_rf_mode != stats->rf_Mode) {
-			current_rf_mode = stats->rf_Mode;
-			packet_timeout_us = (uint32_t) 1000000.0 / CRSF_rfmdToLinkRateHz(current_rf_mode) * 1.2; // add 20% timeout margin
-		}
+		// on every frame, not just on rf_Mode changes: the rate for a mode changes once the receiver reports its ELRS version
+		int rate_hz = CRSF_rfmdToLinkRateHz(stats->rf_Mode);
+		// unknown modes report rate <= 0, disable timeout detection rather than divide by it
+		packet_timeout_us = (rate_hz > 0) ? (uint32_t) (1200000 / rate_hz) : 0; // 1e6 / rate + 20% timeout margin
 	});
 	CRSF_RX_onReceiveChannelData([](crsf_channels_t * c) {
 		last_packet_time_us = micros();
